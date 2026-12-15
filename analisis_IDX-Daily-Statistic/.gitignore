@@ -1,0 +1,44 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+*.dist-info/
+
+# IPython / Jupyter
+.ipynb_checkpoints/
+# Profile and kernelspec cache
+profile_default/
+
+# Data files (keep dataset versioned if needed)
+# dataset_idx_code_9.csv
+
+# Virtual environments
+.env
+.venv/
+venv/
+env/
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+*.egg
+lib/
+lib64/
+screenshots/
+var/
+wheels/
+share/wirified/
+*.whl
+
+# Matplotlib
+cache/
+
+# Temporary files
+tmp/
+temp/
