@@ -1,0 +1,8 @@
+#folder venv hide
+.venv
+#folder analisis harga bitcoin tidak perlu di push
+bot-discord-apex/
+Analisis.code-workspace
+**/*.csv
+#folder btc forescast web tidak perlu di push
+btc-forecast-web/backend/models/
