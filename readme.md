@@ -6,21 +6,22 @@ Kumpulan analisis data keuangan dan machine learning dalam Python.
 
 | Folder | Isi |
 |---|---|
-| `Analisis-Forex-2026` | Analisis harga tertinggi XAU/USD dan Elliott Wave |
-| `analisis_harga_bitcoin_2025` | Analisis harga Bitcoin 2025 dengan LSTM dan SVR |
-| `analisis_IDX-Daily-Statistic` | Regresi dan time series statistik harian IDX |
-| `analisis_laporan_keuangan_bri` | Analisis laporan keuangan Bank BRI |
-| `Prediksi Harga Rumah dengan Ensemble Methods` | Prediksi harga rumah (California housing) |
+| `Analisis-Forex-2026` | Post-mortem analisis harga XAU/USD Juli 2026, struktur Elliott Wave, dan sistem fallback data otomatis |
+| `analisis_harga_bitcoin_2025` | Analisis harga Bitcoin 2025 dengan SVR, LSTM, dan fitur lagging |
+| `analisis_IDX-Daily-Statistic` | Regresi linier dan time series statistik harian saham IDX |
+| `analisis_laporan_keuangan_bri` | Analisis laporan keuangan Bank BRI dengan visualisasi grafik dan prediksi |
+| `Prediksi Harga Rumah dengan Ensemble Methods` | Prediksi harga rumah dengan ensemble: Random Forest, XGBoost, LightGBM |
 
-## Analisis Keuangan Bank BRI
+## Analisis Forex XAUUSD - Juli 2026
 
-Analisis performa keuangan Bank Rakyat Indonesia dengan tujuan:
+> **Post-Mortem Analysis**: Identifikasi harga tertinggi, volatilitas, dan struktur pasar XAU/USD selama periode Juli 2026 menggunakan Python.
 
-- Analisis tren keuangan dan pergerakan harga
-- Identifikasi pola historis jangka pendek dan panjang
-- Visualisasi grafik berbasis data statistik
+- Statistik range bulanan (High/Low/Close)
+- Sistem fallback multi-sumber data otomatis
+- Validasi integritas data historis
+- Output terformat untuk laporan/jurnal trading
 
-Metode: statistik deskriptif, time series, visualisasi harga.
+**Tools**: Python, Jupyter Notebook, Yahoo Finance data source
 
 ## Analisis Harga Bitcoin 2025
 
@@ -31,26 +32,39 @@ Analisis pola dan pergerakan harga Bitcoin selama 2025.
 - Identifikasi area support/resistance
 - Eksperimen prediksi numerik dengan LSTM dan SVR
 
-Tools: Pandas, NumPy, TensorFlow, Scikit-learn, Matplotlib.
+**Tools**: Pandas, NumPy, TensorFlow, Scikit-learn, Matplotlib, yfinance
+
+## Analisis Keuangan Bank BRI
+
+Analisis performa keuangan Bank Rakyat Indonesia dengan tujuan:
+
+- Analisis tren keuangan dan pergerakan harga
+- Identifikasi pola historis jangka pendek dan panjang
+- Visualisasi grafik berbasis data statistik
+
+**Metode**: statistik deskriptif, time series, visualisasi harga
+
+**Output**: laporan performa lengkap dengan visualisasi
 
 ## Sistem Seleksi Beasiswa (Fuzzy Mamdani)
 
 Penilaian kelayakan beasiswa dengan Fuzzy Logic Mamdani.
 
-Tujuan:
+**Tujuan**:
 
 - Mengurangi bias subjektif
 - Mengolah nilai dengan pendekatan abu-abu
 - Menentukan keputusan berbasis derajat keyakinan
 
-Status output: Gagal, Digantung (dipertimbangkan), Diterima. Defuzzyfikasi memakai Center of Gravity (COG).
+**Status output**: Gagal, Digantung (dipertimbangkan), Diterima.
+**Defuzzyfikasi**: Center of Gravity (COG)
 
 ### Variabel Input
 
 | Input | Nama Variabel | Range | Arti |
 |---:|---|---:|---|
 | 1 | Skala Faktor | 10-80 | Potensi dasar |
-| 2 | Prestasi | 30-90 | Capaian akademik/non-akademik |
+| 2 | Prestasi | 30-90 | Capaikan akademik/non-akademik |
 | 3 | Konsistensi | 20-100 | Stabilitas nilai |
 | 4 | Progres | 40-100 | Perkembangan performa |
 
