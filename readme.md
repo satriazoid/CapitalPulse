@@ -1,4 +1,4 @@
-# Project Analisis By Jejo
+# Project Analisis By Satriazoid
 
 Kumpulan analisis data keuangan dan machine learning dalam Python.
 
@@ -87,7 +87,7 @@ Aktifkan virtual environment di `.venv`, lalu jalankan notebook atau skrip di fo
 
 ## Author
 
-jejo - Financial Data Analyst & Machine Learning Enthusiast
+satriazoid (satriaalfa77@gmail.com) - Financial Data Analyst & Machine Learning Enthusiast
 
 ## Disclaimer
 
