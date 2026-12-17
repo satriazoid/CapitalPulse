@@ -6,79 +6,95 @@ Kumpulan analisis data keuangan dan machine learning dalam Python.
 
 | Folder | Isi |
 |---|---|
-| `Analisis-Forex-2026` | Post-mortem analisis harga XAU/USD Juli 2026, struktur Elliott Wave, dan sistem fallback data otomatis |
-| `analisis_harga_bitcoin_2025` | Analisis harga Bitcoin 2025 dengan SVR, LSTM, dan fitur lagging |
-| `analisis_IDX-Daily-Statistic` | Regresi linier dan time series statistik harian saham IDX |
-| `analisis_laporan_keuangan_bri` | Analisis laporan keuangan Bank BRI dengan visualisasi grafik dan prediksi |
-| `Prediksi Harga Rumah dengan Ensemble Methods` | Prediksi harga rumah dengan ensemble: Random Forest, XGBoost, LightGBM |
+| `Analisis-Forex-2026` | EDA statistik XAU/USD, post-mortem harga tertinggi Juli 2026, diagram Elliott Wave |
+| `Analisis_harga_bitcoin_2025` | Peramalan harga Bitcoin harian dengan SVR (lag features, split kronologis) |
+| `Analisis_IDX-Daily-Statistic` | Regresi tren waktu IHSG harian, time series, dan clustering |
+| `Analisis_laporan_keuangan_bri` | Pipeline EDA + ML untuk proyeksi laba bulanan BRI dari neraca 2010-2025 |
 
-## Analisis Forex XAUUSD - Juli 2026
+## Struktur
 
-> **Post-Mortem Analysis**: Identifikasi harga tertinggi, volatilitas, dan struktur pasar XAU/USD selama periode Juli 2026 menggunakan Python.
+```
+CapitalPluse/
+├── Analisis-Forex-2026/
+│   ├── 01-eda-xauusd.ipynb
+│   ├── 02-eda-nonparam-xauusd.ipynb
+│   ├── Analisis-Harga-Tertinggi-XAUUSD.ipynb
+│   ├── elliott_wave_xauusd.ipynb
+│   └── readme.md
+├── Analisis_harga_bitcoin_2025/
+│   ├── analisis-SVR.ipynb
+│   └── readme.md
+├── Analisis_IDX-Daily-Statistic/
+│   ├── metode-regresi.ipynb / .py
+│   ├── metode-time-series-dan-clustering.ipynb / .py
+│   └── readme.md
+├── Analisis_laporan_keuangan_bri/
+│   ├── dataset.laporan_expanded.csv
+│   ├── scripts/
+│   ├── output_analysis/
+│   └── README.md
+└── readme.md
+```
 
-- Statistik range bulanan (High/Low/Close)
-- Sistem fallback multi-sumber data otomatis
-- Validasi integritas data historis
-- Output terformat untuk laporan/jurnal trading
+## Analisis Forex XAU/USD - 2026
 
-**Tools**: Python, Jupyter Notebook, Yahoo Finance data source
+> EDA statistik, post-mortem harga tertinggi Juli 2026, dan struktur gelombang Elliott pada XAU/USD.
 
-## Analisis Harga Bitcoin 2025
+- `01-eda-xauusd.ipynb` - EDA & statistik dasar: statistik deskriptif, return & distribusi, estimator volatilitas (close-to-close, Parkinson, Garman-Klass, Rogers-Satchell, Yang-Zhang), autokorelasi (Ljung-Box), stasioneritas (ADF/KPSS), efek ARCH, seasonality
+- `02-eda-nonparam-xauusd.ipynb` - Skema B, EDA non-parametrik & robust: bootstrap IID vs block bootstrap, stabilitas statistik sepanjang waktu, tail risk (VaR/CVaR + POT-GPD), bootstrap CI per estimator volatilitas, permutation test autokorelasi & seasonality, Hurst exponent, rolling ADF + CUSUM break test, perbandingan Skema A vs B
+- `Analisis-Harga-Tertinggi-XAUUSD.ipynb` - kapan harga tertinggi Juli 2026 tercapai, range bulanan, fallback data `XAUUSD=X` → `GC=F` → `GOLD`
+- `elliott_wave_xauusd.ipynb` - zigzag pivot 1 tahun + label Wave 1-2-3-4-5 / A-B-C-D-E bila aturan Elliott lolos
 
-Analisis pola dan pergerakan harga Bitcoin selama 2025.
+**Tools**: Python, Jupyter, yfinance, pandas, numpy, matplotlib, scipy, statsmodels
 
-- Tren jangka pendek dan menengah
-- Perbandingan antar kuartal
-- Identifikasi area support/resistance
-- Eksperimen prediksi numerik dengan LSTM dan SVR
+## Analisis Harga Bitcoin 2025 - SVR
 
-**Tools**: Pandas, NumPy, TensorFlow, Scikit-learn, Matplotlib, yfinance
+Peramalan harga Bitcoin harian dengan Support Vector Regression.
 
-## Analisis Keuangan Bank BRI
+- Load `BTC-USD` seluruh riwayat, `auto_adjust=True`
+- Feature engineering: lag 60 hari (`Lag_1` ... `Lag_60`)
+- Split kronologis 80/20 (tanpa shuffle), `StandardScaler` fit hanya di train
+- Model `SVR(kernel='rbf', C=1000, gamma=0.1, epsilon=0.1)`
+- Evaluasi MAE, RMSE, MAPE + plot aktual vs prediksi
 
-Analisis performa keuangan Bank Rakyat Indonesia dengan tujuan:
+**Tools**: Pandas, NumPy, Scikit-learn, Matplotlib, yfinance
 
-- Analisis tren keuangan dan pergerakan harga
-- Identifikasi pola historis jangka pendek dan panjang
-- Visualisasi grafik berbasis data statistik
+## Analisis IDX Daily Statistic
 
-**Metode**: statistik deskriptif, time series, visualisasi harga
+Analisis IHSG harian dari `dataset_idx_code_9.csv`.
 
-**Output**: laporan performa lengkap dengan visualisasi
+- Cleaning angka campuran (koma ribuan, koma desimal, `%`)
+- Statistik deskriptif + klasifikasi harian (`pd.qcut` 3 kuantil, arah perubahan)
+- Regresi tren waktu `Price = intercept + slope * Day_Index`
+- Prediksi 5 hari bursa (`pd.bdate_range`) + korelasi antar kolom OHLC
+- Notebook kedua: time series dan clustering pada dataset yang sama
 
-## Sistem Seleksi Beasiswa (Fuzzy Mamdani)
+**Tools**: Pandas, NumPy, Scikit-learn, Matplotlib
 
-Penilaian kelayakan beasiswa dengan Fuzzy Logic Mamdani.
+## Analisis Laporan Keuangan BRI
 
-**Tujuan**:
+Pipeline EDA + machine learning untuk memproyeksikan `keuntungan` (laba) bulanan BRI dari neraca bulanan 2010-01 sampai 2025-12.
 
-- Mengurangi bias subjektif
-- Mengolah nilai dengan pendekatan abu-abu
-- Menentukan keputusan berbasis derajat keyakinan
+- Dataset utama sintetik `dataset.laporan_expanded.csv` (192 baris x 20 kolom), di-anchor ke angka laporan BRI asli
+- Feature engineering 255 fitur: lag 1/3/6/12, rolling mean/std/min/max, rasio non-target (rasio yang mengandung target dibuang untuk cegah leakage)
+- Split walk-forward expanding window, 6 fold, test 12 bulan per fold
+- Model zoo: Ridge, ElasticNet, GradientBoosting, HistGradientBoosting, RandomForest, SVR-RBF
+- Forecast 12 bulan rekursif + interval prediksi 95% (`prediksi +/- 1.96 * std(residual)`)
 
-**Status output**: Gagal, Digantung (dipertimbangkan), Diterima.
-**Defuzzyfikasi**: Center of Gravity (COG)
+**Output**: `output_analysis/` (describe, feature importance, hasil model, forecast, plot)
 
-### Variabel Input
-
-| Input | Nama Variabel | Range | Arti |
-|---:|---|---:|---|
-| 1 | Skala Faktor | 10-80 | Potensi dasar |
-| 2 | Prestasi | 30-90 | Capaikan akademik/non-akademik |
-| 3 | Konsistensi | 20-100 | Stabilitas nilai |
-| 4 | Progres | 40-100 | Perkembangan performa |
-
-Output 0-100 adalah nilai akhir defuzzyfikasi.
+**Tools**: Pandas, NumPy, Scikit-learn, Matplotlib
 
 ## Teknologi
 
 | Kategori | Tools |
 |---|---|
 | Bahasa | Python |
-| GUI | PyQt5 |
 | Visualisasi | Matplotlib |
 | Data | Pandas, NumPy |
-| Machine Learning | Scikit-learn, TensorFlow, PyTorch |
+| Machine Learning | Scikit-learn |
+| Statistik | SciPy, Statsmodels |
+| Data Source | Yahoo Finance (yfinance), IDX Daily Statistic |
 | Notebook | Jupyter |
 
 ## Menjalankan
