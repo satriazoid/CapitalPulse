@@ -99,9 +99,9 @@ def method_a_deskriptif_ekonometrik(data: pd.DataFrame) -> dict:
     baseline_std = results["1_Baseline"].get("usd_idr_30day_std", np.nan)
     shock_std = results["3_Shock_Mar2026"].get("usd_idr_30day_std", np.nan)
     if not np.isnan(baseline_std) and not np.isnan(shock_std):
-        effectiveness_dhe = "EFECTIF" if shock_std <= baseline_std * 1.5 else "TIDAK EFECTIF"
+        effectiveness_dhe = "EFEKTIF" if shock_std <= baseline_std * 1.5 else "TIDAK EFEKTIF"
     else:
-        effectiveness_dhe = "TIDAK DAPAT DIKALIKAN"
+        effectiveness_dhe = "TIDAK DAPAT DIHITUNG"
     results["indicators"] = {}
     results["indicators"]["effectiveness_dhe_sda"] = effectiveness_dhe
 
@@ -188,7 +188,7 @@ def method_b_volatilitas_bersyarat(data: pd.DataFrame) -> dict:
     if not np.isnan(post_feb_vol) and not np.isnan(baseline_vol):
         persistensi_indicator = "TURUN & CEPAT KEMBALI" if post_feb_vol < baseline_vol else "TIDAK SESUAI"
     else:
-        persistensi_indicator = "TIDAK DAPAT DIKALIKAN"
+        persistensi_indicator = "TIDAK DAPAT DIHITUNG"
     results["indicators"] = {}
     results["indicators"]["persistensi_shock_alpha_beta_feb2025"] = persistensi_indicator
 
@@ -260,18 +260,18 @@ def main():
     print("=" * 70)
 
     # Indikator efektivitas DHE SDA dari Metode A
-    effectiveness = results_a.get("indicators", {}).get("effectiveness_dhe_sda", "TIDAK DAPAT DIKALIKAN")
+    effectiveness = results_a.get("indicators", {}).get("effectiveness_dhe_sda", "TIDAK DAPAT DIHITUNG")
     print(f"\n1. Indikator Efektivitas DHE SDA (Metode A): {effectiveness}")
 
     # Indikator dari Metode B
-    persistensi = results_b.get("indicators", {}).get("persistensi_shock_alpha_beta_feb2025", "TIDAK DAPAT DIKALIKAN")
+    persistensi = results_b.get("indicators", {}).get("persistensi_shock_alpha_beta_feb2025", "TIDAK DAPAT DIHITUNG")
     anomali = results_b.get("indicators", {}).get("anomali_conditional_variance_post_bank_emas", "UNKNOWN")
     print(f"2. Indikator Persistensi Shock (Metode B): {persistensi}")
     print(f"3. Deteksi Anomali Conditional Variance (Metode B): {anomali}")
 
     # Korelasi USD/IDR & XAU/USD bergeser signifikan pasca-Februari 2025
     corr_shifted = results_a.get("indicators", {}).get("correlation_usd_idr_xau_shifted_feb2025", "UNKNOWN")
-    print(f"4. Korelasi USD/IDR & XAU/USD bergesir signifikan pasca-Feb 2025: {corr_shifted}")
+    print(f"4. Korelasi USD/IDR & XAU/USD bergeser signifikan pasca-Feb 2025: {corr_shifted}")
 
     print("\n" + "=" * 70)
 
