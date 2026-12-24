@@ -14,7 +14,7 @@
 | `Analisis_dhe_emas_vs_xauusd_rupiah` | Dampak DHE SDA 100% & Bank Emas terhadap USD/IDR vs XAU/USD, dua metode (rolling stats vs GARCH) |
 | `Analisis_harga_bitcoin_2025` | Peramalan harga Bitcoin harian dengan SVR (lag features, split kronologis) |
 | `Analisis_IDX-Daily-Statistic` | Regresi tren waktu IHSG harian, time series, dan clustering |
-| `Analisis_laporan_keuangan_bri` | Pipeline EDA + ML untuk proyeksi laba bulanan BRI dari neraca 2010-2025 |
+| `Analisis_laporan_keuangan_bri` | Notebook leakage-safe: proyeksi laba bulanan BRI dari neraca 2010-2025 (255 fitur, walk-forward, ensembling) |
 
 ## 1. Analisis Forex XAU/USD - 2026
 
@@ -104,25 +104,27 @@ Detail lengkap ada di `Analisis_IDX-Daily-Statistic/readme.md`.
 
 ## 5. Analisis Laporan Keuangan BRI
 
-Pipeline EDA + machine learning untuk memproyeksikan `keuntungan` (laba) bulanan BRI dari neraca bulanan 2010-01 sampai 2025-12.
+Pipeline End-to-End **leakage-safe** untuk memproyeksikan `keuntungan` (laba) bulanan BRI dari neraca bulanan 2010-01 sampai 2025-12. Seluruh output ada di dalam notebook.
 
 - Dataset utama sintetik `dataset.laporan_expanded.csv` (192 baris x 20 kolom), di-anchor ke angka laporan BRI asli
-- Feature engineering 255 fitur: lag 1/3/6/12, rolling mean/std/min/max, rasio non-target (rasio yang mengandung target dibuang untuk cegah leakage)
-- Split walk-forward expanding window, 6 fold, test 12 bulan per fold
-- Model zoo: Ridge, ElasticNet, GradientBoosting, HistGradientBoosting, RandomForest, SVR-RBF
-- Forecast 12 bulan rekursif + interval prediksi 95% (`prediksi +/- 1.96 * std(residual)`)
+- **Schema guard**: validasi periode 2010-01–2025-12, kontinuitas 192 bulan, tipe numerik, dan drop rasio turunan target (`roa_persen`, `roe_persen`)
+- **Feature engineering 255 fitur**: lag 1/3/6/12/24, rolling mean/std/min/max, rasio non-target
+- **Walk-forward expanding window 6 fold**, test 12 bulan per fold; `StandardScaler` + `SelectKBest` di-fit hanya di train fold
+- **Model zoo + ensembling**: Ridge, ElasticNet, GradientBoosting, HistGradientBoosting, RandomForest, SVR-RBF; top-2 di-ensemble
+- **Forecast 12 bulan rekursif** + interval prediksi 95% (`prediksi +/- 1.96 * std(residual)`)
 
 ### 5.1 Hasil Eksekusi Aktual
 
 | Item | Nilai |
 |---|---|
-| Model terpilih | **Ridge** (WF-MAPE 4.89%) |
-| Forecast 2026 | ~Rp 57.4-57.9 T/bulan (interval 95% Rp 56.0-59.3 T) |
-| Output | `output_analysis/` (describe, feature importance, model, forecast, plot) |
+| Model terbaik | **Ridge** (WF-MAPE 5.75%, WF-R2 -0.910) |
+| Ensemble top-2 | Ridge + RandomForest (WF-MAPE 6.26%) |
+| Forecast 2026 | ~Rp 51.9-56.2 T/bulan (interval 95% ~Rp 50.2-57.8 T) |
+| Output | Semua tabel & plot ter-embed di `Analisis_laporan_keuangan_bri.ipynb` |
 
-Detail lengkap ada di `Analisis_laporan_keuangan_bri/README.md`.
+Detail lengkap ada di `Analisis_laporan_keuangan_bri/readme.md`.
 
-**Tools**: Pandas, NumPy, Scikit-learn, Matplotlib
+**Tools**: Pandas, NumPy, Scikit-learn, Matplotlib, Seaborn
 
 ## Quick Start
 
@@ -138,7 +140,7 @@ Aktifkan virtual environment di `.venv`, lalu jalankan notebook atau skrip di fo
 Contoh:
 
 ```powershell
-C:\System\Code\3-Satriazoid\Datascience\CapitalPluse\.venv\Scripts\python.exe Analisis_laporan_keuangan_bri\scripts\analyze_expanded.py
+C:\System\Code\3-Satriazoid\Datascience\CapitalPluse\.venv\Scripts\python.exe Analisis_laporan_keuangan_bri\scripts\generate_dataset.py
 ```
 
 ## Struktur Folder
@@ -167,10 +169,11 @@ CapitalPluse/
 │   ├── metode-time-series-dan-clustering.ipynb / .py
 │   └── readme.md
 ├── Analisis_laporan_keuangan_bri/
+│   ├── Analisis_laporan_keuangan_bri.ipynb
 │   ├── dataset.laporan_expanded.csv
 │   ├── scripts/
-│   ├── output_analysis/
-│   └── README.md
+│   ├── _build/
+│   └── readme.md
 └── readme.md
 ```
 
