@@ -93,32 +93,30 @@ Setiap hari diberi label cluster, lalu return hari berikutnya diprediksi dengan 
 
 ## 3. Hasil Eksekusi Aktual
 
-Angka di bawah adalah output nyata dari eksekusi notebook pada `dataset_idx_code_9.csv` (snapshot lokal, bukan data live).
+Angka di bawah adalah output nyata dari eksekusi notebook pada `dataset_idx_code_9.csv` (snapshot lokal, bukan data live). Untuk perbandingan yang jujur, angka juga dihitung ulang oleh `perbaikan-permodelan.py` setelah membersihkan data dan memperbaiki leakage (lihat bagian 4).
 
 ### 3.1 Regresi Tren Waktu (`metode-regresi.ipynb`)
 
 | Item | Nilai |
 |---|---|
 | Periode | `2026-01-01` s/d `2026-02-27` |
-| Hari bursa | 42 |
+| Hari bursa (mentah) | 42 |
+| Hari bursa (bersih) | 38 |
 | Price tertinggi | 16,950.0 (2026-01-20) |
 | Price terendah | 16,675.0 (2026-01-01) |
-| Slope | **+0.4438 poin/hari** |
-| Intercept | 16,803.3715 |
-| R-squared | **0.0077** |
+| Slope | +0.4438 poin/hari |
+| R-squared | 0.0077 |
 | Hari naik | 22 dari 42 (52.4%) |
 
-Prediksi 5 hari bursa ke depan:
+**Perbandingan head-to-head (versi jujur, setelah bersihkan 4 bar non-bursa):**
 
-| Tanggal | Price |
+| Model | MAE |
 |---|---:|
-| 2026-03-02 | 16,822.0 |
-| 2026-03-03 | 16,822.5 |
-| 2026-03-04 | 16,822.9 |
-| 2026-03-05 | 16,823.3 |
-| 2026-03-06 | 16,823.8 |
+| Tren OLS (in-sample) | 48.40 poin |
+| Walk-forward tren (prediksi +5 hari) | 105.04 poin |
+| Baseline naive persistence (besok = hari ini) | 29.76 poin |
 
-**Implikasi:** R-squared 0.0077 berarti tren waktu hampir tidak menjelaskan variasi harga (0.77%). Slope positif 0.44 poin/hari secara statistik nyata tapi praktis tidak berarti dibanding rentang harian ~60 poin. Prediksi 5 hari hanya bergerak <2 poin, jadi garis tren, bukan forecast.
+**Kesimpulan:** Tren OLS justru LEBIH BURUK daripada baseline naive (48.40 vs 29.76 poin), dan versi walk-forward jauh lebih buruk (105.04). R2 in-sample 0.0077 hanya berarti tren menjelaskan <1% variasi harga; slope +0.44 poin/hari tidak bermakna dibanding rentang harian ~60 poin. Model tren tidak memiliki kemampuan prediktif yang bisa diandalkan.
 
 ### 3.2 Clustering & Momentum (`metode-time-series-dan-clustering.ipynb`)
 
@@ -146,11 +144,42 @@ Cluster 0 adalah hari negatif dengan range lebar (hari bergejolak); cluster 1 ad
 | Persentase hari uptrend | 47.6% |
 | Rata-rata momentum | -0.002 |
 | Std momentum | 0.165 |
-| MAE prediksi return basis cluster | **0.170%** |
 | Close terakhir (2026-02-27) | 16,781.2 (cluster 1) |
 | Prediksi besok | ret +0.106% -> Price ≈ 16,799.1 |
 
-**Implikasi:** MAE 0.170% setara ~28 poin pada level 16,800, lebih kecil dari range harian rata-rata, tapi model ini hanya memprediksi rata-rata cluster, bukan arah. Cluster 0 (11 hari) menangkap seluruh periode koreksi akhir Januari dan pertengahan Februari.
+**Perbandingan head-to-head MAE prediksi return t+1 (setelah perbaiki leakage):**
+
+| Metode | MAE |
+|---|---:|
+| Cluster mean versi notebook (lookahead) | 0.1793% |
+| Cluster mean KAUSAL (expanding, hanya masa lalu) | 0.2066% |
+| Baseline 0% (selalu flat) | 0.1778% |
+| Baseline rata-rata historis (expanding) | 0.1868% |
+| Baseline persistence (return t) | 0.2519% |
+
+| Metode | Akurasi arah sign |
+|---|---:|
+| Cluster mean (lookahead) | 67.6% |
+| Baseline selalu-naik | 56.8% |
+| Baseline persistence | 52.8% |
+
+**Kesimpulan:** Setelah membuang lookahead, cluster mean kausal (0.2066%) LEBIH BURUK daripada baseline 0% (0.1778%). Angka 0.170% di notebook lama diperbesar oleh kebocoran informasi. Akurasi arah 67.6% hanya tepi tipis di atas baseline selalu-naik 56.8% dari 38 transisi, tanpa uji signifikansi. Model cluster tidak memberikan keunggulan prediktif yang andal dibanding baseline sederhana.
+
+## 4. Perbaikan yang Diterapkan (`perbaikan-permodelan.py`)
+
+Skrip `perbaikan-permodelan.py` menghitung ulang seluruh analisis dengan dua perbaikan penting:
+
+- **P1 (Pembersihan data):** 4 bar placeholder non-bursa difilter = `2026-01-01` (Tahun Baru), `2026-01-16`, `2026-02-16`, `2026-02-17` (Imlek + cuti bersama). Semua bar ini punya OHLC identik dan Change 0%, jadi bukan perdagangan nyata dan tidak boleh dianggap "hari stabil". Sisa: **38 hari perdagangan nyata**.
+- **P2 (Perbaikan leakage):** Prediksi return cluster dihitung dengan rata-rata **expanding kausal** (hanya data masa lalu per cluster), bukan rata-rata seluruh sampel. Ini menghilangkan kebocoran informasi masa depan.
+- **P3 (Baseline pembanding):** Setiap metrik dibandingkan head-to-head dengan baseline naive (0%, persistence, rata-rata historis), dan regresi tren diuji dengan walk-forward out-of-sample.
+
+Jalankan dengan:
+
+```bash
+python perbaikan-permodelan.py
+```
+
+Hasilnya menunjukkan kesimpulan jujur: baik regresi tren maupun prediksi cluster **tidak mengungguli baseline sederhana**. Dua file `.py` lama (`metode-regresi.py`, `metode-time-series-dan-clustering.py`) memakai skema kolom lama (Country/Today/Ytd) yang tidak cocok dengan dataset OHLC ini, path hardcoded yang tidak ada, dan fungsi `clean_numeric` yang salah parse (misal `16,675.0` jadi 16.675, bukan 16675). Kedua file itu sebaiknya dihapus atau disinkronkan; angka di bagian 3.1/3.2 dari `perbaikan-permodelan.py` adalah versi yang valid.
 
 ## Quick Start
 
@@ -177,9 +206,8 @@ jupyter notebook metode-time-series-dan-clustering.ipynb
 ```
 Analisis_IDX-Daily-Statistic/
 ├── metode-regresi.ipynb
-├── metode-regresi.py
 ├── metode-time-series-dan-clustering.ipynb
-├── metode-time-series-dan-clustering.py
+├── perbaikan-permodelan.py   ← versi jujur + baseline (P1/P2/P3)
 ├── dataset_idx_code_9.csv
 ├── readme.md
 └── .gitignore
